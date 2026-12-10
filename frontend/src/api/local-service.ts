@@ -2,6 +2,8 @@ import { MODULE_BY_KEY } from '@/data/modules'
 import { allRows, listRows, resetRows, saveRows } from '@/data/local-store'
 import type { ActionResult, EntryRow, ModuleMeta, OverviewResult, PageResult } from '@/data/types'
 import { domainFor } from '@/domain'
+import { allReviews, resetReviews } from '@/data/rollback-reviews'
+import type { RollbackReview } from '@/domain/rollback-review'
 
 // 会写进数据的「往回走」动作：命中就把这条记录标成异常态，看板上能一眼看出来。
 const NEGATIVE_ACTIONS = ['撤回', '撤销', '作废', '拒绝', '驳回', '停用', '忽略', '下线', '回滚']
@@ -81,6 +83,8 @@ export function runAction(key: string, id: number, action: string): ActionResult
 
 export function resetModule(key: string): PageResult {
   resetRows(key)
+  // 回滚记录重置时，依附于它的历史复查也回到示例状态。
+  if (key === 'rollback') resetReviews()
   return listEntries(key)
 }
 
@@ -139,6 +143,9 @@ export function loadOverview(): OverviewResult {
 // ===== JSON 导出与导入 =====
 export function exportAllToJSON(): string {
   return JSON.stringify(allRows(), null, 2)
+}
+export function exportReviewsToJSON(): RollbackReview[] {
+  return allReviews()
 }
 export function downloadAllJSON(): void {
   const content = exportAllToJSON()

@@ -113,3 +113,7 @@ desktop.ini
 !**/.env.example
 !.env.example
 # END LOCAL BUILD EXCLUSIONS
+
+# 示例构建产物：历史回滚复查需要真实请求产物文件，随仓库保留
+!frontend/public/dist/
+!frontend/public/dist/**

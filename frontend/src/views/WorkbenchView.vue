@@ -68,6 +68,22 @@
           <td v-for="column in meta.fields" :key="column">{{ row[column] ?? '—' }}</td>
           <td>{{ row.status }}</td>
           <td class="row-actions">
+            <RouterLink
+              v-if="meta.key === 'rollback' && artifactIdFor(row)"
+              class="link"
+              :to="`/artifact/${artifactIdFor(row)}`"
+              :data-testid="`artifact-detail-${row.id}`"
+            >
+              构建产物详情
+            </RouterLink>
+            <RouterLink
+              v-if="meta.key === 'artifact'"
+              class="link"
+              :to="`/artifact/${row.id}`"
+              :data-testid="`detail-${row.id}`"
+            >
+              查看详情
+            </RouterLink>
             <button
               v-for="action in meta.actions"
               :key="action"
@@ -126,6 +142,7 @@ import {
 } from '@/api/local-service'
 import { listRows } from '@/data/local-store'
 import type { EntryRow } from '@/data/types'
+import { resolveArtifactForRollback } from '@/domain/rollback-review'
 
 const props = defineProps<{ moduleKey: string }>()
 const meta = moduleMeta(props.moduleKey)
@@ -196,6 +213,12 @@ const crossModuleData = computed(() => {
 function resetFilters() {
   filters.value = {}
   void reload()
+}
+
+// 回滚记录对应哪条构建产物：编译版本与原版本号一致（备注点名的稿件标识优先）。
+function artifactIdFor(row: EntryRow): number | undefined {
+  if (meta.key !== 'rollback') return undefined
+  return Number(resolveArtifactForRollback(row, listRows('artifact'))?.id) || undefined
 }
 
 async function exportRows() {

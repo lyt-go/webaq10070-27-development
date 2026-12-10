@@ -13,9 +13,12 @@
 .
 ├── frontend/                 Vue 3 + Vite + TypeScript 前端（唯一运行单元）
 │   ├── src/views/WorkbenchView.vue|tsx  全部模块共享工作台
+│   ├── src/views/ArtifactDetailView.vue  构建产物详情页与历史回滚复查
 │   ├── src/domain/           每个模块独立数据计算与状态逻辑
 │   ├── src/api/local-service.ts   本地数据服务：列表、筛选、动作流转、导出
+│   ├── src/api/artifact-review-service.ts  产物文件请求与复查登记
 │   ├── src/data/             模块元数据 / 示例数据 / localStorage 持久化
+│   ├── public/dist/          示例里发布出来的构建产物文件（复查时才请求）
 │   └── vite.config.ts        dev server 配置（open: false，无 /api 代理）
 ├── .gitignore
 └── docker-compose.yml
@@ -70,3 +73,15 @@ npm run build
 - 状态流转由 `local-service.ts` 统一落盘，模块级字段校验和动作规则在
   `frontend/src/domain/<模块>.ts`，共享页面不写业务判断。
 - 想回到初始数据：清掉浏览器里 `build-trace-desk:entries` 这一项，或调用 `resetModule(模块)`。
+  复查记录单独存放在 `build-trace-desk:rollback-reviews`，重置回滚模块时会一并回到示例状态。
+
+## 历史回滚复查
+
+1. 值班人从「回滚记录」某一行的「构建产物详情」进入 `/artifact/:id`。详情页只读记录，
+   不会下载产物文件。
+2. 点「进入历史复查」时才请求该产物对应的原文件（`/dist/...`），并把当时的记录快照与文件摘要
+   留在这份复查记录里；文件请求失败会如实记为失败，不拿现行资料顶替。
+3. 同一产物已有复查记录时，再点「用新发布产物重新核对」会按更高版本号另立记录，旧记录的
+   证据及其归属（复查编号 + 版本）保持不变。
+4. 复查页把「可用的历史依据」与「需要重新查找的资料」分开列出；原文件请求失败过的记录，
+   现行文件只会标成「现行资料（非原资料）」，不会混作原资料。

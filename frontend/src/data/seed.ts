@@ -4,11 +4,11 @@ import type { EntryRow } from './types'
 export const SEED_ROWS: Record<string, EntryRow[]> = {
   "artifact": [
     {
-      "id": 1, "status": "草稿", "pending": true, "abnormal": false,
-      "产物路径": "/dist/js/app.abc123.js", "编译版本": "3.2.0",
-      "签名摘要": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2",
-      "稿件标识": "ARTF-0001", "经手编辑": "李明", "登记日期": "2025-12-01",
-      "备注": "主应用JS产物，关联签名验证SIGN-0001"
+      "id": 1, "status": "已确认", "pending": false, "abnormal": false,
+      "产物路径": "/dist/js/app.rebuild.def789.js", "编译版本": "3.2.0",
+      "签名摘要": "a2608844d310985d370030b6d6522205e2977c4280e2b4cb821c75cae87c1c7e",
+      "稿件标识": "ARTF-0001", "经手编辑": "王芳", "登记日期": "2025-12-08",
+      "备注": "重新发布产物，原 /dist/js/app.abc123.js 已被清理任务删除；关联回滚记录ROLB-0001与历史复查RVW-0001"
     },
     {
       "id": 2, "status": "已确认", "pending": false, "abnormal": false,
@@ -190,9 +190,9 @@ export const SEED_ROWS: Record<string, EntryRow[]> = {
   "config": [
     {
       "id": 1, "status": "已确认", "pending": false, "abnormal": false,
-      "配置键": "BUILD_TARGET", "配置值": "/dist/js/app.abc123.js",
-      "生效环境": "生产环境", "稿件标识": "CNFG-0001", "经手编辑": "李明",
-      "登记日期": "2025-12-01", "备注": "生产构建目标配置，关联构建产物ARTF-0001"
+      "配置键": "BUILD_TARGET", "配置值": "/dist/js/app.rebuild.def789.js",
+      "生效环境": "生产环境", "稿件标识": "CNFG-0001", "经手编辑": "王芳",
+      "登记日期": "2025-12-08", "备注": "生产构建目标已切到重新发布产物，关联构建产物ARTF-0001"
     },
     {
       "id": 2, "status": "已确认", "pending": false, "abnormal": false,
@@ -242,9 +242,9 @@ export const SEED_ROWS: Record<string, EntryRow[]> = {
   "sign": [
     {
       "id": 1, "status": "已确认", "pending": false, "abnormal": false,
-      "签名对象": "/dist/js/app.abc123.js", "签名算法": "ECDSA-P256",
-      "验证结果": "通过", "稿件标识": "SIGN-0001", "经手编辑": "李明",
-      "登记日期": "2025-12-01", "备注": "主JS包ECDSA签名通过，关联产物ARTF-0001"
+      "签名对象": "/dist/js/app.rebuild.def789.js", "签名算法": "ECDSA-P256",
+      "验证结果": "通过", "稿件标识": "SIGN-0001", "经手编辑": "王芳",
+      "登记日期": "2025-12-08", "备注": "重新发布的主JS包ECDSA签名通过，关联产物ARTF-0001（原app.abc123.js签名记录已随文件清理撤回）"
     },
     {
       "id": 2, "status": "待确认", "pending": true, "abnormal": false,
@@ -457,15 +457,15 @@ export const SEED_ROWS: Record<string, EntryRow[]> = {
       "id": 4, "status": "已确认", "pending": false, "abnormal": false,
       "操作人": "李明", "操作名称": "回滚执行", "操作时刻": "2025-12-02",
       "稿件标识": "AUDI-0004", "经手编辑": "李明", "登记日期": "2025-12-02",
-      "备注": "紧急回滚审计"
+      "备注": "紧急回滚审计，对应回滚记录ROLB-0001"
     }
   ],
   "secrets": [
     {
       "id": 1, "status": "已确认", "pending": false, "abnormal": false,
-      "扫描对象": "/dist/js/app.abc123.js", "命中规则": "API Key", "处理方式": "已脱敏",
-      "稿件标识": "SECR-0001", "经手编辑": "李明", "登记日期": "2025-12-01",
-      "备注": "构建产物中发现API Key已脱敏处理"
+      "扫描对象": "/dist/js/app.rebuild.def789.js", "命中规则": "API Key", "处理方式": "已脱敏",
+      "稿件标识": "SECR-0001", "经手编辑": "王芳", "登记日期": "2025-12-08",
+      "备注": "重新发布产物中发现API Key已脱敏处理"
     },
     {
       "id": 2, "status": "待确认", "pending": true, "abnormal": false,
@@ -517,11 +517,11 @@ export const SEED_ROWS: Record<string, EntryRow[]> = {
 // 跨模块关联说明：种子数据中通过以下方式建立关联
 // 1. 依赖清单(dep)的包名与漏洞记录(vuln)的受影响包对应 -> lodash:CVE-2025-12345
 // 2. 依赖清单(dep)的许可类型与许可证审计(license)的许可名称关联 -> MIT:LICE-0001
-// 3. 构建产物(artifact)的产物路径与签名验证(sign)的签名对象关联 -> /dist/js/app.abc123.js:SIGN-0001
+// 3. 构建产物(artifact)的产物路径与签名验证(sign)的签名对象关联 -> /dist/js/app.rebuild.def789.js:SIGN-0001
 // 4. 漏洞记录(vuln)与补丁管理(patch)通过CVE编号关联 -> CVE-2025-12345:PATCH-000001
 // 5. 构建配置(config)的配置值与环境变量(env_var)通过${}引用关联 -> ${API_ENDPOINT}:ENVV-0001
-// 6. 回滚记录(rollback)的原版本号与构建产物(artifact)的编译版本关联 -> 3.2.0:ARTF-0001
-// 7. 密钥扫描(secrets)的扫描对象与构建产物(artifact)路径关联 -> /dist/js/app.abc123.js:SECR-0001
+// 6. 回滚记录(rollback)的原版本号与构建产物(artifact)的编译版本关联 -> 3.2.0:ARTF-0001（原文件已清理，见历史复查RVW-0001）
+// 7. 密钥扫描(secrets)的扫描对象与构建产物(artifact)路径关联 -> /dist/js/app.rebuild.def789.js:SECR-0001
 // 8. 镜像层(docker)与锁定文件(lock)通过版本号关联 -> 3.2.0:LOCK-0001
 // 9. 构建缓存(cache2)与锁定文件(lock)通过策略关联 -> npm-cache:LOCK-0001
 // 10. 流水线(pipeline)与审计日志(audit)通过操作人关联 -> 李明:AUDI-0001

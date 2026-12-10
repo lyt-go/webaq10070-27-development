@@ -84,3 +84,8 @@ export function checkRollbackAgainstArtifact(version: string, artifactRows: Entr
 export function checkRollbackRelatedToVuln(version: string, vulnRows: EntryRow[]): boolean {
   return vulnRows.some(r => String(r['受影响包'] ?? '').includes(version) || version.includes(String(r['受影响包'] ?? '')))
 }
+
+// 跨模块：回滚记录能否直接打开构建产物详情（原版本号与编译版本一致）
+export function rollbackHasArtifact(rollback: EntryRow, artifactRows: EntryRow[]): boolean {
+  return artifactRows.some(r => String(r['编译版本'] ?? '') === String(rollback['原版本号'] ?? ''))
+}
